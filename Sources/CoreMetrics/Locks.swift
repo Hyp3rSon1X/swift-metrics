@@ -181,8 +181,8 @@ extension Lock: @unchecked Sendable {}
 /// one used by NIO. On Windows, the lock is based on the substantially similar
 /// `SRWLOCK` type.
 internal final class ReadWriteLock: @unchecked Sendable {
-    #if canImport(WASILibc)
-    // WASILibc is single threaded, provides no locks
+    #if canImport(WASILibc) && !_runtime(_multithreaded)
+    // Single-threaded WASI does not need a lock.
     #elseif os(Windows)
     fileprivate let rwlock: UnsafeMutablePointer<SRWLOCK> =
         UnsafeMutablePointer.allocate(capacity: 1)
